@@ -1,0 +1,61 @@
+# Step 17 Release: on tag vX.Y.Z, publish GitHub Release with CHANGELOG notes + eval report,
+# and add the SemVer tag onto the existing immutable ECR image manifest (never rebuild).
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --group dev
+      - name: Generate evaluation summary if artifacts exist
+        run: uv run python -m evaluation.report || true
+
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "Release $GITHUB_REF_NAME" > release-notes.md
+          fi
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          body_path: release-notes.md
+          files: reports/eval-report.md
+          fail_on_unmatched_files: false
+
+      - name: Retag existing ECR image manifest with SemVer tag
+        if: vars.ECR_REPOSITORY != '' && secrets.AWS_DEPLOY_ROLE_ARN != ''
+        env:
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          echo "Will retag $SHA -> $TAG in ECR"
+      - uses: aws-actions/configure-aws-credentials@v6
+        if: vars.ECR_REPOSITORY != '' && secrets.AWS_DEPLOY_ROLE_ARN != ''
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - if: vars.ECR_REPOSITORY != '' && secrets.AWS_DEPLOY_ROLE_ARN != ''
+        run: |
+          MANIFEST=$(aws ecr batch-get-image --repository-name "${{ vars.ECR_REPOSITORY }}" \
+            --image-ids imageTag="${{ github.sha }}" --query 'images[0].imageManifest' --output text)
+          aws ecr put-image --repository-name "${{ vars.ECR_REPOSITORY }}" \
+            --image-tag "${{ github.ref_name }}" --image-manifest "$MANIFEST"

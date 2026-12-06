@@ -1,0 +1,19 @@
+# Accepted vulnerabilities for `trivy image --ignorefile .trivyignore.yaml ...` (step 12a).
+# Every entry needs a reason and an expiry date: after it, the scan fails again and the
+# exception must be re-reviewed (or chromadb upgraded once a fix exists).
+vulnerabilities:
+  - id: CVE-2026-45829
+    paths:
+      - "app/.venv/lib/python3.13/site-packages/chromadb-1.5.9.dist-info/METADATA"
+    statement: >-
+      Needs the Chroma HTTP server (/api/v2 collections endpoint). This app embeds Chroma
+      (chromadb.PersistentClient in app/rag/vector_store.py); no Chroma server runs or is
+      exposed. No fixed version exists (1.5.9 is latest on 2026-12-03).
+    expired_at: 2027-02-01
+  - id: CVE-2026-45833
+    paths:
+      - "app/.venv/lib/python3.13/site-packages/chromadb-1.5.9.dist-info/METADATA"
+    statement: >-
+      Same as above: authenticated UPDATE_COLLECTION on the Chroma HTTP server, which this
+      app does not run. No fixed version on 2026-12-03.
+    expired_at: 2027-02-01

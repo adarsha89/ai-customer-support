@@ -1,0 +1,4 @@
+[
+  {"customer_id": "CUST-00000000-0000-4000-8000-000000000001", "name": "Asha Rao", "email": "asha@example.test"},
+  {"customer_id": "CUST-00000000-0000-4000-8000-000000000002", "name": "Ben Lee", "email": "ben@example.test"}
+]

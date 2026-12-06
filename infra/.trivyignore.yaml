@@ -1,0 +1,21 @@
+# trivy config --ignorefile infra/.trivyignore.yaml infra/   (step 13)
+# Each exception: reason + expiry. Real AWS (envs/aws, bootstrap) uses customer-managed keys.
+misconfigurations:
+  - id: AWS-0132
+    paths:
+      - "modules/storage/main.tf"
+    statement: >-
+      Reported through envs/local only: LocalStack with disposable demo data, where the module
+      is called without kms_key_arn (SSE-S3). envs/aws passes a rotated CMK, so its buckets
+      use SSE-KMS (asserted in modules/storage/tests).
+    expired_at: 2027-06-01
+  - id: AWS-0104
+    paths:
+      - "modules/network/main.tf"
+    statement: >-
+      Step 15 cost layout: no NAT gateway and no VPC endpoints, so the tasks reach ECR, the
+      AWS APIs and OpenAI over the internet. Egress is limited to TCP 443; inbound stays
+      closed (ALB security group only). The alternative (private subnets + NAT ~USD 32/month,
+      or interface endpoints ~USD 7/month each per AZ) is described in guidance step 15.
+      Revisit with step 18 (VPC endpoints / egress proxy).
+    expired_at: 2027-06-01

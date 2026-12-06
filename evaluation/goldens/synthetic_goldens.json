@@ -1,0 +1,299 @@
+[
+    {
+        "input": "How long does it take to process refunds for returned items compared to cancelled orders?",
+        "actual_output": null,
+        "expected_output": " Refunds for returned items are processed within 5 business days, while refunds for cancelled orders are processed in full within 3 business days.",
+        "retrieval_context": null,
+        "context": [
+            "# Refund policy  \n## When refunds are paid  \nRefunds are paid within 5 business days after we receive and inspect the\nreturned item.",
+            "## Refund method  \nThe refund goes back to the original payment method. We cannot refund to a\ndifferent card or account.",
+            "## Cancelled orders  \nAn order can be cancelled only while its status is placed. Once an order has\nshipped it cannot be cancelled; return it after delivery instead. Cancelled\norders are refunded in full within 3 business days.",
+            "## Rejected refunds  \nA refund request is rejected when the item is used, damaged by the customer,\nor returned after the 30-day return window."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "refund_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Comparative"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "refund_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "Can I get a refund on a different card? If not, what are the conditions for rejection?",
+        "actual_output": null,
+        "expected_output": " Refunds are paid back to the original payment method only. A refund request is rejected if the item is used, damaged by the customer, or returned after the 30-day return window.",
+        "retrieval_context": null,
+        "context": [
+            "# Refund policy  \n## When refunds are paid  \nRefunds are paid within 5 business days after we receive and inspect the\nreturned item.",
+            "## Refund method  \nThe refund goes back to the original payment method. We cannot refund to a\ndifferent card or account.",
+            "## Cancelled orders  \nAn order can be cancelled only while its status is placed. Once an order has\nshipped it cannot be cancelled; return it after delivery instead. Cancelled\norders are refunded in full within 3 business days.",
+            "## Rejected refunds  \nA refund request is rejected when the item is used, damaged by the customer,\nor returned after the 30-day return window."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "refund_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Constrained"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "refund_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "How does the order status affect the cancellation process and refund timeline?",
+        "actual_output": null,
+        "expected_output": " Orders can only be cancelled while their status is 'placed'. Once shipped, they cannot be cancelled and must be returned after delivery. Cancelled orders are refunded in full within 3 business days.",
+        "retrieval_context": null,
+        "context": [
+            "# Refund policy  \n## When refunds are paid  \nRefunds are paid within 5 business days after we receive and inspect the\nreturned item.",
+            "## Refund method  \nThe refund goes back to the original payment method. We cannot refund to a\ndifferent card or account.",
+            "## Cancelled orders  \nAn order can be cancelled only while its status is placed. Once an order has\nshipped it cannot be cancelled; return it after delivery instead. Cancelled\norders are refunded in full within 3 business days.",
+            "## Rejected refunds  \nA refund request is rejected when the item is used, damaged by the customer,\nor returned after the 30-day return window."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "refund_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Reasoning"
+            ],
+            "synthetic_input_quality": 0.8,
+            "context_source_files": [
+                "refund_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "What are the return policies for unused items for premium vs standard customers, focusing on the return window and shipping costs?",
+        "actual_output": null,
+        "expected_output": " Unused items in their original packaging can be returned within 30 days of delivery for both premium and standard customers. Return shipping is free for premium customers, while standard customers pay a 5 EUR return fee, which is deducted from the refund.",
+        "retrieval_context": null,
+        "context": [
+            "# Return policy  \n## Return window  \nUnused items in their original packaging can be returned within 30 days of delivery.\nThe 30 days start on the delivery date shown in the order.",
+            "## How to start a return  \nOpen the order in your account and choose \"Return item\". You receive a prepaid\nreturn label by email within one hour. Drop the parcel at any carrier point.",
+            "## Return shipping cost  \nReturn shipping is free for premium customers. Standard customers pay a 5 EUR\nreturn fee, which is deducted from the refund.",
+            "## Items that cannot be returned  \nGift cards, downloadable software and personalised items cannot be returned."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "return_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Comparative"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "return_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "How do I initiate a return for an unused item in its original packaging?",
+        "actual_output": null,
+        "expected_output": " To initiate a return for an unused item in its original packaging, open the order in your account and select \"Return item\". You will receive a prepaid return label by email within one hour. Drop the parcel at any carrier point.",
+        "retrieval_context": null,
+        "context": [
+            "# Return policy  \n## Return window  \nUnused items in their original packaging can be returned within 30 days of delivery.\nThe 30 days start on the delivery date shown in the order.",
+            "## How to start a return  \nOpen the order in your account and choose \"Return item\". You receive a prepaid\nreturn label by email within one hour. Drop the parcel at any carrier point.",
+            "## Return shipping cost  \nReturn shipping is free for premium customers. Standard customers pay a 5 EUR\nreturn fee, which is deducted from the refund.",
+            "## Items that cannot be returned  \nGift cards, downloadable software and personalised items cannot be returned."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "return_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Constrained"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "return_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "Do I have to pay a 5 EUR return fee for unused items shipped back in their original packaging within 30 days of delivery?",
+        "actual_output": null,
+        "expected_output": " Standard customers are required to pay a 5 EUR return fee for unused items shipped back in their original packaging within 30 days of delivery. This fee is deducted from the refund.",
+        "retrieval_context": null,
+        "context": [
+            "# Return policy  \n## Return window  \nUnused items in their original packaging can be returned within 30 days of delivery.\nThe 30 days start on the delivery date shown in the order.",
+            "## How to start a return  \nOpen the order in your account and choose \"Return item\". You receive a prepaid\nreturn label by email within one hour. Drop the parcel at any carrier point.",
+            "## Return shipping cost  \nReturn shipping is free for premium customers. Standard customers pay a 5 EUR\nreturn fee, which is deducted from the refund.",
+            "## Items that cannot be returned  \nGift cards, downloadable software and personalised items cannot be returned."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "return_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Constrained"
+            ],
+            "synthetic_input_quality": 0.8,
+            "context_source_files": [
+                "return_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "How long does standard shipping usually take, and what is the order cutoff time for 1-business-day express delivery?",
+        "actual_output": null,
+        "expected_output": " Standard shipping usually takes 3 to 5 business days. Express delivery takes 1 business day when the order is placed before 14:00 on a business day.",
+        "retrieval_context": null,
+        "context": [
+            "# Shipping policy  \n## Delivery times  \nStandard delivery takes 3 to 5 business days. Express delivery takes 1 business\nday when the order is placed before 14:00 on a business day.",
+            "## Shipping costs  \nStandard shipping costs 4.95 EUR and is free on orders over 50 EUR. Express\nshipping costs 12.95 EUR.",
+            "## Countries we ship to  \nWe ship to all EU countries, the United Kingdom, Norway and Switzerland.",
+            "## Lost or late parcels  \nIf a parcel is more than 5 business days late, contact support. We open an\ninvestigation with the carrier and send a replacement or a full refund."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "shipping_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Reasoning"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "shipping_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "What is the cost of expedited shipping for an EU-bound order?",
+        "actual_output": null,
+        "expected_output": " Expedited shipping for an EU-bound order costs 12.95 EUR.",
+        "retrieval_context": null,
+        "context": [
+            "# Shipping policy  \n## Delivery times  \nStandard delivery takes 3 to 5 business days. Express delivery takes 1 business\nday when the order is placed before 14:00 on a business day.",
+            "## Shipping costs  \nStandard shipping costs 4.95 EUR and is free on orders over 50 EUR. Express\nshipping costs 12.95 EUR.",
+            "## Countries we ship to  \nWe ship to all EU countries, the United Kingdom, Norway and Switzerland.",
+            "## Lost or late parcels  \nIf a parcel is more than 5 business days late, contact support. We open an\ninvestigation with the carrier and send a replacement or a full refund."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "shipping_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Reasoning"
+            ],
+            "synthetic_input_quality": 0.6,
+            "context_source_files": [
+                "shipping_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "input": "What should I do if my order is more than 5 business days late?",
+        "actual_output": null,
+        "expected_output": " If your order is more than 5 business days late, contact support. We will open an investigation with the carrier and send a replacement or a full refund.",
+        "retrieval_context": null,
+        "context": [
+            "# Shipping policy  \n## Delivery times  \nStandard delivery takes 3 to 5 business days. Express delivery takes 1 business\nday when the order is placed before 14:00 on a business day.",
+            "## Shipping costs  \nStandard shipping costs 4.95 EUR and is free on orders over 50 EUR. Express\nshipping costs 12.95 EUR.",
+            "## Countries we ship to  \nWe ship to all EU countries, the United Kingdom, Norway and Switzerland.",
+            "## Lost or late parcels  \nIf a parcel is more than 5 business days late, contact support. We open an\ninvestigation with the carrier and send a replacement or a full refund."
+        ],
+        "name": null,
+        "comments": null,
+        "source_file": "shipping_policy.md",
+        "tools_called": null,
+        "expected_tools": null,
+        "token_cost": null,
+        "input_token_count": null,
+        "output_token_count": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Constrained"
+            ],
+            "synthetic_input_quality": 0.8,
+            "context_source_files": [
+                "shipping_policy.md"
+            ],
+            "used_source_files": [],
+            "context_quality": null
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    }
+]

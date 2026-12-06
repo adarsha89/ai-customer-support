@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Phase 1 of the two-phase cancel: the customer was shown a preview. Nothing changed.",
+  "properties": {
+    "cancellable": {
+      "title": "Cancellable",
+      "type": "boolean"
+    },
+    "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+    },
+    "event_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "customer_id",
+    "order_id",
+    "cancellable"
+  ],
+  "title": "OrderCancellationPreviewed",
+  "type": "object"
+}

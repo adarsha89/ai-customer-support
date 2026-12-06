@@ -1,0 +1,112 @@
+# Step 17 CD: build + Trivy scan -> push immutable SHA tag to ECR -> deploy via OIDC in `production`.
+# Uses GitHub OIDC (no long-lived AWS keys) and ECS native Blue/Green + circuit-breaker rollback.
+name: cd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "ui/**"
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "infra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false # never cancel an active production deploy mid-apply
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      image_tag: ${{ steps.meta.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        run: echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v4
+
+      # Scan local build first so a vulnerable image is never pushed to ECR.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: ai-customer-support:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ai-customer-support:${{ github.sha }}
+          ignorefile: .trivyignore.yaml
+          severity: CRITICAL
+          exit-code: "1"
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          sbom: true
+          provenance: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: production # require manual approval in GitHub Environment settings
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: Terraform apply (production)
+        working-directory: infra/envs/aws
+        env:
+          TF_VAR_origin_verify_secret: ${{ secrets.ORIGIN_VERIFY_SECRET }}
+        run: |
+          cat <<'EOF' > backend.hcl
+          bucket = "${{ vars.TF_STATE_BUCKET }}"
+          key    = "envs/aws/terraform.tfstate"
+          region = "${{ vars.AWS_REGION || 'eu-central-1' }}"
+          EOF
+          terraform init -input=false -lockfile=readonly -backend-config=backend.hcl
+          terraform apply -auto-approve -input=false \
+            -var "image_tag=${{ needs.build-and-push.outputs.image_tag }}" \
+            -var "domain_name=${{ vars.DOMAIN_NAME }}" \
+            -var "blue_green_enabled=true" \
+            -var "budget_alert_email=${{ vars.BUDGET_ALERT_EMAIL }}"
+          echo "APP_URL=$(terraform output -raw app_url)" >> "$GITHUB_ENV"
+          echo "ECS_CLUSTER=$(terraform output -raw ecs_cluster)" >> "$GITHUB_ENV"
+
+      - name: Wait for ECS services & run smoke tests
+        run: |
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services api ui worker
+          curl -fsS "$APP_URL/v1/health" | grep -q '"ok"'
+          curl -fsS "$APP_URL/_stcore/health" | grep -q 'ok'

@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Phase 2: the order was cancelled (emitted after the repository saved it).",
+  "properties": {
+    "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+    },
+    "event_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "previous_status": {
+      "title": "Previous Status",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "customer_id",
+    "order_id",
+    "previous_status"
+  ],
+  "title": "OrderCancelled",
+  "type": "object"
+}

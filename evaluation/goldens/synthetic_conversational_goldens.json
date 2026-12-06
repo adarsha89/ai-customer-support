@@ -1,0 +1,176 @@
+[
+    {
+        "scenario": "During a live chat session on CyberMonday, a customer named Alex, who recently returned a defective smartwatch, asks the shop's support assistant, Jamie, 'How long will it take for my refund to be processed after you receive and inspect the item?'",
+        "turns": null,
+        "expected_outcome": " Alex learns that the refund will be processed within 5 business days after the item is received and inspected.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Refund policy  \n## When refunds are paid  \nRefunds are paid within 5 business days after we receive and inspect the\nreturned item.",
+            "## Refund method  \nThe refund goes back to the original payment method. We cannot refund to a\ndifferent card or account.",
+            "## Cancelled orders  \nAn order can be cancelled only while its status is placed. Once an order has\nshipped it cannot be cancelled; return it after delivery instead. Cancelled\norders are refunded in full within 3 business days.",
+            "## Rejected refunds  \nA refund request is rejected when the item is used, damaged by the customer,\nor returned after the 30-day return window."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Concretizing"
+            ],
+            "synthetic_scenario_quality": 0.9,
+            "context_quality": null,
+            "source_files": "refund_policy.md",
+            "context_source_files": [
+                "refund_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "scenario": "A customer chats with an online shop's support assistant, asking for clarification on the refund policy for an order that has already been shipped. The support assistant guides the customer through the policy details over a few turns to resolve the customer's question.",
+        "turns": null,
+        "expected_outcome": " The customer understands that they cannot cancel the shipped order but can return it for a refund if it meets the policy criteria.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Refund policy  \n## When refunds are paid  \nRefunds are paid within 5 business days after we receive and inspect the\nreturned item.",
+            "## Refund method  \nThe refund goes back to the original payment method. We cannot refund to a\ndifferent card or account.",
+            "## Cancelled orders  \nAn order can be cancelled only while its status is placed. Once an order has\nshipped it cannot be cancelled; return it after delivery instead. Cancelled\norders are refunded in full within 3 business days.",
+            "## Rejected refunds  \nA refund request is rejected when the item is used, damaged by the customer,\nor returned after the 30-day return window."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Comparative"
+            ],
+            "synthetic_scenario_quality": 0.9,
+            "context_quality": null,
+            "source_files": "refund_policy.md",
+            "context_source_files": [
+                "refund_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "scenario": "A customer, frustrated by a delayed delivery, contacts an online shop's support assistant to discuss the return policy. The customer insists that the 30-day return window should start from the purchase date rather than the delivery date, arguing that the policy is unclear. The assistant must explain the return process, including the use of a prepaid label and the difference in return costs for premium and standard customers, while ensuring the customer understands which items cannot be returned.",
+        "turns": null,
+        "expected_outcome": " The customer understands that the 30-day return window starts from the delivery date, not the purchase date.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Return policy  \n## Return window  \nUnused items in their original packaging can be returned within 30 days of delivery.\nThe 30 days start on the delivery date shown in the order.",
+            "## How to start a return  \nOpen the order in your account and choose \"Return item\". You receive a prepaid\nreturn label by email within one hour. Drop the parcel at any carrier point.",
+            "## Return shipping cost  \nReturn shipping is free for premium customers. Standard customers pay a 5 EUR\nreturn fee, which is deducted from the refund.",
+            "## Items that cannot be returned  \nGift cards, downloadable software and personalised items cannot be returned."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Multi-context"
+            ],
+            "synthetic_scenario_quality": 0.9,
+            "context_quality": null,
+            "source_files": "return_policy.md",
+            "context_source_files": [
+                "return_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "scenario": "A customer chats with an online shop's support assistant to clarify the return shipping cost for a standard customer. The customer is uncertain if there is a fee, and if so, how much it will be and how it will be deducted from the refund. Additionally, the customer has already opened the item, which complicates the return process due to the policy's strict packaging requirements. Over the course of the conversation, the support assistant resolves the customer's questions about the return policy.",
+        "turns": null,
+        "expected_outcome": " The customer learns that standard customers pay a 5 EUR return fee, which is deducted from the refund.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Return policy  \n## Return window  \nUnused items in their original packaging can be returned within 30 days of delivery.\nThe 30 days start on the delivery date shown in the order.",
+            "## How to start a return  \nOpen the order in your account and choose \"Return item\". You receive a prepaid\nreturn label by email within one hour. Drop the parcel at any carrier point.",
+            "## Return shipping cost  \nReturn shipping is free for premium customers. Standard customers pay a 5 EUR\nreturn fee, which is deducted from the refund.",
+            "## Items that cannot be returned  \nGift cards, downloadable software and personalised items cannot be returned."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Constrained"
+            ],
+            "synthetic_scenario_quality": 0.85,
+            "context_quality": null,
+            "source_files": "return_policy.md",
+            "context_source_files": [
+                "return_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "scenario": "In a specialized e-commerce forum, a collector of rare European artifacts, whose order total is just shy of 50 EUR, engages in a discussion with a support representative about the feasibility and costs of upgrading to express shipping to ensure timely delivery. The customer also has questions about the shop's return and refund policies, which the support assistant addresses over a few turns.",
+        "turns": null,
+        "expected_outcome": " The customer learns that express shipping costs 12.95 EUR and that for a parcel more than 5 business days late the shop opens a carrier investigation and sends a replacement or a full refund.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Shipping policy  \n## Delivery times  \nStandard delivery takes 3 to 5 business days. Express delivery takes 1 business\nday when the order is placed before 14:00 on a business day.",
+            "## Shipping costs  \nStandard shipping costs 4.95 EUR and is free on orders over 50 EUR. Express\nshipping costs 12.95 EUR.",
+            "## Countries we ship to  \nWe ship to all EU countries, the United Kingdom, Norway and Switzerland.",
+            "## Lost or late parcels  \nIf a parcel is more than 5 business days late, contact support. We open an\ninvestigation with the carrier and send a replacement or a full refund."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "In-Breadth"
+            ],
+            "synthetic_scenario_quality": 0.9,
+            "context_quality": null,
+            "source_files": "shipping_policy.md",
+            "context_source_files": [
+                "shipping_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    },
+    {
+        "scenario": "A customer contacts the support assistant to inquire about the differences between standard and express shipping options for an order placed after 14:00 on a business day. The customer seeks clarity on delivery times and costs, and the support assistant guides them through the options over a few turns.",
+        "turns": null,
+        "expected_outcome": " The customer learns that express delivery takes 1 business day only when ordered before 14:00 on a business day; an order placed after 14:00 does not get 1-business-day delivery, and express costs 12.95 EUR.",
+        "user_description": null,
+        "persona": null,
+        "context": [
+            "# Shipping policy  \n## Delivery times  \nStandard delivery takes 3 to 5 business days. Express delivery takes 1 business\nday when the order is placed before 14:00 on a business day.",
+            "## Shipping costs  \nStandard shipping costs 4.95 EUR and is free on orders over 50 EUR. Express\nshipping costs 12.95 EUR.",
+            "## Countries we ship to  \nWe ship to all EU countries, the United Kingdom, Norway and Switzerland.",
+            "## Lost or late parcels  \nIf a parcel is more than 5 business days late, contact support. We open an\ninvestigation with the carrier and send a replacement or a full refund."
+        ],
+        "name": null,
+        "comments": null,
+        "additional_metadata": {
+            "evolutions": [
+                "Comparative"
+            ],
+            "synthetic_scenario_quality": 0.9,
+            "context_quality": null,
+            "source_files": "shipping_policy.md",
+            "context_source_files": [
+                "shipping_policy.md"
+            ],
+            "used_source_files": []
+        },
+        "custom_column_key_values": null,
+        "expectations": null
+    }
+]

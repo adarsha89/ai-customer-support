@@ -1,0 +1,3 @@
+# cp backend.hcl.example backend.hcl  (git-ignored), then: terraform init -backend-config=backend.hcl
+bucket = "<state bucket from: terraform -chdir=infra/bootstrap output -raw state_bucket>"
+region = "eu-central-1"

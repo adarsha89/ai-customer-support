@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "Personal data was read (name, email): who looked at whose data, not the data.",
+  "properties": {
+    "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+    },
+    "event_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "customer_id"
+  ],
+  "title": "CustomerDetailsViewed",
+  "type": "object"
+}

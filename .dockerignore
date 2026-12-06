@@ -1,0 +1,28 @@
+# Never in the build context: secrets, local state, caches, VCS, reports (customer messages)
+.env
+.env.*
+!.env.example
+.venv
+.chroma
+.data
+.deepeval
+reports
+.git
+.github
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+sample_deepeval_report.html
+evaluation/goldens
+.claude
+# Not needed at runtime (smaller image, less attack surface)
+tests
+evaluation
+scripts
+Dockerfile
+compose.yaml
+.dockerignore
+.trivyignore.yaml
+infra

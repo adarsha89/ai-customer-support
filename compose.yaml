@@ -1,0 +1,103 @@
+# Step 12a: the app on one machine. `docker compose up --build`, then http://localhost:8501
+# Ollama stays on the host (GPU); the containers reach it via host.docker.internal.
+# Secrets come from .env (git-ignored) through env_file: never baked into the image.
+
+x-app: &app
+  image: ai-customer-support:${IMAGE_TAG:-local}
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    APP_OLLAMA_BASE_URL: ${APP_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  extra_hosts:
+    - "host.docker.internal:host-gateway" # Linux / Colima: map the host gateway
+  volumes:
+    - chroma:/app/.chroma
+    - data:/app/.data
+
+services:
+  ingest:
+    <<: *app
+    # Idempotent: +0 chunks when the index is current. The API checks the index at startup.
+    command: ["python", "-m", "app.rag.ingestion"]
+    restart: "no"
+
+  api:
+    <<: *app
+    command: ["fastapi", "run", "app/main.py", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000" # loopback only on the host
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
+
+  ui:
+    <<: *app
+    command:
+      - streamlit
+      - run
+      - ui/streamlit_app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    environment:
+      UI_API_URL: http://api:8000
+    volumes: [] # the UI holds no state
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  # Step 14a: S3 event -> SQS -> this worker -> index snapshot in S3. Opt-in with LocalStack:
+  #   docker compose --profile aws up worker
+  # Names (APP_KB_BUCKET, APP_KB_INGEST_QUEUE_URL, APP_INDEX_BUCKET, APP_INDEX_PARAMETER) go
+  # into .env from `terraform -chdir=infra/envs/local output app_env`.
+  # Its own Chroma volume: two processes must never write one Chroma directory. The API
+  # gets the worker's index through the S3 snapshot (APP_INDEX_SOURCE=s3).
+  worker:
+    <<: *app
+    profiles: ["aws"]
+    command: ["python", "-m", "app.messaging.worker"]
+    environment:
+      APP_OLLAMA_BASE_URL: ${APP_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # LocalStack from inside a container: the compose service, or lstk's on the host.
+      APP_AWS_ENDPOINT_URL: ${WORKER_AWS_ENDPOINT_URL:-http://localstack:4566}
+    volumes:
+      - worker-chroma:/app/.chroma
+    stop_grace_period: 30s # SIGTERM -> finish the current batch (long poll is 20 s)
+    restart: unless-stopped
+
+  # Steps 13-14 (messaging on LocalStack). Opt-in: `docker compose --profile aws up`.
+  # Needs LOCALSTACK_AUTH_TOKEN in your shell (free Hobby plan; no state persistence).
+  localstack:
+    profiles: ["aws"]
+    image: localstack/localstack:latest
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-} # from your shell; required by the image
+    ports:
+      - "127.0.0.1:4566:4566"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4566/_localstack/health"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  chroma:
+  data:
+  worker-chroma:

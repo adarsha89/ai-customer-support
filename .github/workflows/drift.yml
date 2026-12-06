@@ -1,0 +1,57 @@
+# Step 17 Drift Detection: weekly `terraform plan -detailed-exitcode` on envs/aws.
+# Exit 0 = clean, 1 = error, 2 = drift detected -> opens a GitHub issue.
+name: drift
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  drift-check:
+    if: vars.AWS_PLAN_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra/envs/aws
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - id: plan
+        continue-on-error: true
+        run: |
+          cat <<'EOF' > backend.hcl
+          bucket = "${{ vars.TF_STATE_BUCKET }}"
+          key    = "envs/aws/terraform.tfstate"
+          region = "${{ vars.AWS_REGION || 'eu-central-1' }}"
+          EOF
+          terraform init -input=false -lockfile=readonly -backend-config=backend.hcl
+          set +e
+          terraform plan -detailed-exitcode -no-color -input=false > plan.txt
+          code=$?
+          set -e
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ]; then exit 1; fi
+
+      - name: Open issue on drift
+        if: steps.plan.outputs.exitcode == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Terraform drift detected in infra/envs/aws" \
+            --body "Weekly drift check exited with code 2. Review the workflow run and reconcile state."

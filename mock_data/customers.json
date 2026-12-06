@@ -1,0 +1,26 @@
+[
+  {
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2c3c",
+    "name": "Rahul",
+    "email": "rahul@example.test",
+    "tier": "standard"
+  },
+  {
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2b3b",
+    "name": "Sachin",
+    "email": "sachin@example.test",
+    "tier": "premium"
+  },
+  {
+    "customer_id": "CUST-7a1c9e42-0b3d-4f58-a6e2-91d4c8b7f053",
+    "name": "Priya",
+    "email": "priya@example.test",
+    "tier": "standard"
+  },
+  {
+    "customer_id": "CUST-e5b03f71-2c8d-4e96-8a14-d7f2096c3b5e",
+    "name": "Arjun",
+    "email": "arjun@example.test",
+    "tier": "premium"
+  }
+]

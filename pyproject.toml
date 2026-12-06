@@ -1,0 +1,84 @@
+[project]
+name = "ai-customer-support-app"
+version = "0.12.0"
+requires-python=">=3.13"
+dependencies = [
+    "boto3>=1.44.18",
+    "chromadb>=1.5.9",
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.28.1",
+    "langchain>=1.5.2",
+    "langchain-chroma>=1.2.0",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.5",
+    "langchain-text-splitters>=1.2.0",
+    "langfuse>=5.2.0",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "limits>=5.8.0",
+    "mcp>=1.30.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
+    "streamlit>=1.67.0",
+]
+# P1-3: a build backend makes `uv sync` install `app` (editable) into .venv,
+# so `import app` works from any directory (scripts/, Streamlit, MCP Inspector).
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto" # async def tests run without @pytest.mark.asyncio
+asyncio_default_fixture_loop_scope = "function" # fresh event loop per test; silences deprecation warning
+# --strict-markers: unknown markers = error;  -ra: summary of skips/fails
+# --disable-socket: any real network call fails the test (pytest-socket)
+# --allow-unix-socket: asyncio's event loop needs a local socketpair
+# -m ...: tests that use real dependencies are opt-in
+
+addopts = "--strict-markers -ra --disable-socket --allow-unix-socket -m 'not integration and not e2e'"
+
+markers = [
+  "integration: talks to a real dependency (Ollama/OpenAI, Langfuse, LocalStack); add enable_socket marker too",
+  "e2e: Playwright UI journeys",
+  "eval: LLM-judged DeepEval evaluations",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]   # S = bandit security rules
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]          # assert is fine in tests
+"evaluation/**" = ["S101"]
+
+[tool.mypy]
+packages = ["app", "ui", "evaluation"]  # P7-3: tests/ later (older files not strict-clean)
+strict = true
+ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "moto[events,s3,ssm]>=5.2.6",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-mock>=3.17.0",
+    "pytest-playwright>=0.10.0",
+    "pytest-socket>=0.8.1",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+    "time-machine>=3.6.0",
+    "types-boto3[events,logs,s3,sqs,ssm]>=1.44.17",
+]
+eval = [
+    "deepeval>=4.3.5",
+]

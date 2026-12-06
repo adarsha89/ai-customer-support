@@ -1,0 +1,179 @@
+# Step 11 CI. Lives at the root of THIS repository (the project folder is its own git repo);
+# in a monorepo move it to that repo's root and add defaults.run.working-directory.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      evals:
+        description: "Run the deterministic evals on the self-hosted Ollama runner"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC: weekly eval drift check
+
+permissions:
+  contents: read # least privilege for every job
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true # uv download cache keyed on uv.lock
+      # --locked: fails when pyproject.toml and uv.lock disagree. dev group only, so
+      # tests/ provably runs without deepeval.
+      - run: uv sync --locked --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # addopts: --disable-socket and -m 'not integration and not e2e'. Fake models only;
+      # includes tests/prompts, so a prompt edit that drops a required clause fails here.
+      - run: uv run pytest --junitxml=reports/junit.xml
+      # mypy also checks evaluation/, which imports deepeval: add the eval group now.
+      - run: uv sync --locked --all-groups
+      - run: uv run mypy
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: junit
+          path: reports/junit.xml
+
+  image:
+    # Step 12a: the image builds on every PR (not pushed: CD is step 17).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          tags: ai-customer-support:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  infra:
+    # Step 13: Terraform quality gates. Offline: mock provider, no cloud credentials.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: v0.66.0
+      - run: terraform fmt -check -recursive .
+      - name: "validate every root (lock files read-only: CI never changes provider pins)"
+        run: |
+          for root in envs/local envs/aws bootstrap modules/storage modules/config modules/messaging \
+            modules/network modules/registry modules/compute modules/dns modules/edge modules/observability; do
+            terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$root" validate
+          done
+      - run: tflint --init --config "$PWD/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # avoids API rate limits when downloading the ruleset
+      - run: tflint --recursive --config "$PWD/.tflint.hcl"
+      - run: terraform -chdir=bootstrap test
+      - run: terraform -chdir=modules/storage test
+      - run: terraform -chdir=modules/config test
+      - run: terraform -chdir=modules/messaging test
+      - run: terraform -chdir=modules/network test
+      - run: terraform -chdir=modules/registry test
+      - run: terraform -chdir=modules/compute test
+      - run: terraform -chdir=modules/dns test
+      - run: terraform -chdir=modules/edge test
+      - run: terraform -chdir=modules/observability test
+      - name: "envs/aws wiring (mock provider: no account, no backend)"
+        run: terraform -chdir=envs/aws test
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra
+          ignorefile: infra/.trivyignore.yaml
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  infra-plan:
+    # Step 17: optional PR plan against real AWS when OIDC plan role + state backend are configured.
+    if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != ''
+    needs: infra
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: infra/envs/aws
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+      - run: |
+          cat <<'EOF' > backend.hcl
+          bucket = "${{ vars.TF_STATE_BUCKET }}"
+          key    = "envs/aws/terraform.tfstate"
+          region = "${{ vars.AWS_REGION || 'eu-central-1' }}"
+          EOF
+          terraform init -input=false -lockfile=readonly -backend-config=backend.hcl
+          terraform plan -no-color -input=false > plan.txt
+      - name: Post plan to PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const plan = fs.readFileSync('infra/envs/aws/plan.txt', 'utf8').slice(0, 60000);
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `### Terraform Plan (\`envs/aws\`)\n\`\`\`hcl\n${plan}\n\`\`\``,
+            });
+
+  evals:
+    # Never on pull_request: costs time, fails PRs on model noise, and a fork PR must
+    # never run code on the self-hosted runner. Private repos only for self-hosted runners.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.evals)
+    needs: test
+    runs-on: [self-hosted, ollama] # the Mac: Ollama + models already pulled
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --all-groups
+      - run: uv run python -m app.rag.ingestion
+      - run: scripts/run_evals.sh
+        continue-on-error: true # a failing case must still upload the report
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-report
+          path: |
+            reports/eval-report.md
+            reports/eval-junit.xml
+            reports/prompt-metrics.json

@@ -1,0 +1,111 @@
+[
+  {
+    "order_id": "ORD-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2c3b",
+    "customer_id": "CUST-7a1c9e42-0b3d-4f58-a6e2-91d4c8b7f053",
+    "status": "placed",
+    "total": "59.99",
+    "placed_at": "2026-11-20T10:00:00Z",
+    "estimated_delivery": "2026-11-27T18:00:00Z",
+    "refund": null
+  },
+  {
+    "order_id": "ORD-c84e2d07-91fa-4a36-b5d2-6e0f3a7b1984",
+    "customer_id": "CUST-e5b03f71-2c8d-4e96-8a14-d7f2096c3b5e",
+    "status": "delivered",
+    "total": "120.00",
+    "placed_at": "2026-11-02T09:30:00Z",
+    "refund": {
+      "refund_id": "RF-501",
+      "status": "approved",
+      "amount": "120.00",
+      "updated_at": "2026-11-15T12:00:00Z"
+    }
+  },
+  {
+    "order_id": "ORD-c84e2d07-91fa-4a36-b5d2-6e0f3a7b1a84",
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2b3b",
+    "status": "delivered",
+    "total": "120.00",
+    "placed_at": "2026-11-02T09:30:00Z",
+    "refund": {
+      "refund_id": "RF-502",
+      "status": "approved",
+      "amount": "120.00",
+      "updated_at": "2026-11-15T12:00:00Z"
+    }
+  },
+  {
+    "order_id": "ORD-b379c96b-2a57-473a-8d6f-a6f032f46b24",
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2b3b",
+    "status": "shipped",
+    "total": "34.50",
+    "placed_at": "2026-11-21T08:15:00Z",
+    "estimated_delivery": "2026-11-28T18:00:00Z",
+    "refund": null
+  },
+  {
+    "order_id": "ORD-2f3549bd-1bda-4946-be85-0297dcb067c2",
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2b3b",
+    "status": "placed",
+    "total": "249.00",
+    "placed_at": "2026-11-24T16:40:00Z",
+    "estimated_delivery": "2026-12-02T18:00:00Z",
+    "refund": null
+  },
+  {
+    "order_id": "ORD-6987c9c2-0918-4747-ac1f-810cd61b4bf4",
+    "customer_id": "CUST-3f2b8c1e-5d4a-4b7e-9c21-8a6f0e1d2b3b",
+    "status": "cancelled",
+    "total": "15.99",
+    "placed_at": "2026-11-10T11:05:00Z",
+    "refund": {
+      "refund_id": "RF-503",
+      "status": "paid",
+      "amount": "15.99",
+      "updated_at": "2026-11-12T09:00:00Z"
+    }
+  },
+  {
+    "order_id": "ORD-2ffd7b5e-7cca-48e1-b702-939f445bb0de",
+    "customer_id": "CUST-7a1c9e42-0b3d-4f58-a6e2-91d4c8b7f053",
+    "status": "delivered",
+    "total": "89.90",
+    "placed_at": "2026-11-05T14:20:00Z",
+    "refund": {
+      "refund_id": "RF-504",
+      "status": "requested",
+      "amount": "89.90",
+      "updated_at": "2026-11-22T10:30:00Z"
+    }
+  },
+  {
+    "order_id": "ORD-415173d7-b832-41fe-a231-0508227b8fdc",
+    "customer_id": "CUST-7a1c9e42-0b3d-4f58-a6e2-91d4c8b7f053",
+    "status": "delivered",
+    "total": "42.00",
+    "placed_at": "2026-10-28T13:00:00Z",
+    "refund": {
+      "refund_id": "RF-505",
+      "status": "rejected",
+      "amount": "42.00",
+      "updated_at": "2026-11-08T15:45:00Z"
+    }
+  },
+  {
+    "order_id": "ORD-1eca7d91-8f7f-4e8f-9b1f-fda8bd77c52f",
+    "customer_id": "CUST-e5b03f71-2c8d-4e96-8a14-d7f2096c3b5e",
+    "status": "shipped",
+    "total": "75.25",
+    "placed_at": "2026-11-22T09:10:00Z",
+    "estimated_delivery": "2026-11-29T18:00:00Z",
+    "refund": null
+  },
+  {
+    "order_id": "ORD-b9400ffb-f87b-4760-b466-a4dd085b3134",
+    "customer_id": "CUST-e5b03f71-2c8d-4e96-8a14-d7f2096c3b5e",
+    "status": "cancelled",
+    "total": "19.00",
+    "placed_at": "2026-11-15T17:30:00Z",
+    "refund": null
+  }
+]
